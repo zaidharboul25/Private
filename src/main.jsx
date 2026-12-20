@@ -86,13 +86,14 @@ function App() {
       </footer>
       {complete && <section className={`chapter-reveal ${screen === 'final' ? 'chapter-finale' : ''}`} role="status">
         <div className="reveal-light" aria-hidden="true" />
+        {screen === 'final' && <div className="final-air" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ '--air-x': `${(index * 31 + 9) % 100}%`, '--air-delay': `${index * -.9}s`, '--air-time': `${8 + index % 6}s` }}>{index % 4 === 0 ? '♡' : ''}</i>)}</div>}
         <img src="/red-rose.png" alt="A red rose in Nahla’s garden" />
         <div className="reveal-card">
           <span className="rose-eyebrow"><i /> {screen === 'final' ? 'all for you, nahlati' : `chapter ${levelIndex + 1} complete`}</span>
-          <h2>{screen === 'final' ? <>A garden full<br />of <em>you.</em></> : <>One more little<br /><em>chapter.</em></>}</h2>
-          <p>{level.note}</p>
+          <h2>{screen === 'final' ? <>You make the<br /><em>world bloom.</em></> : <>One more little<br /><em>chapter.</em></>}</h2>
+          <p>{screen === 'final' ? 'You make ordinary days softer and brighter just by being you. Even a thousand roses could never tell you what you mean to me. I love you soooooooooo much, Nahlati.' : level.note}</p>
           <button className="rose-button" onClick={screen === 'final' ? beginStory : continueStory}>{screen === 'final' ? level.action : level.action}<span aria-hidden="true">{screen === 'final' ? '↻' : '↗'}</span></button>
-          <span className="reveal-signoff">always cheering for you</span>
+          <span className="reveal-signoff">{screen === 'final' ? <>with all my love <span className="signoff-heart" aria-hidden="true">♡</span></> : 'always cheering for you'}</span>
         </div>
       </section>}
     </>}

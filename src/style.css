@@ -74,6 +74,19 @@ button { font: inherit; }
 .reveal-signoff { display: block; margin-top: 17px; color: rgba(246, 205, 197, .67); font: italic 12px 'Fraunces', Georgia, serif; }
 .chapter-finale .reveal-card h2 { font-size: clamp(36px, 4.2vw, 53px); }
 .chapter-finale .reveal-card { border-color: rgba(236, 172, 169, .38); }
+.chapter-finale .reveal-light { background: radial-gradient(circle, rgba(224, 119, 135, .35), rgba(169, 53, 78, .17) 44%, transparent 72%); animation-duration: 6s; }
+.chapter-finale .reveal-card { box-shadow: 0 20px 75px rgba(12, 5, 10, .4), inset 0 1px rgba(255,255,255,.08), 0 0 48px rgba(183, 75, 92, .12); }
+.chapter-finale .reveal-card h2 { animation: final-words 1s .18s both; }
+.chapter-finale .reveal-card p { animation: final-words 1s .34s both; }
+.chapter-finale .reveal-card > .rose-button { animation: final-words .9s .5s both; }
+.signoff-heart { display: inline-block; margin-left: 4px; color: #edabb0; font: 17px 'DM Sans', sans-serif; animation: heart-beat 1.5s ease-in-out infinite; }
+@keyframes final-words { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes heart-beat { 0%,100% { transform: scale(1); } 18% { transform: scale(1.2); } 34% { transform: scale(1); } 52% { transform: scale(1.13); } 70% { transform: scale(1); } }
+.final-air { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+.final-air i { position: absolute; left: var(--air-x); bottom: -34px; color: rgba(255, 205, 206, .82); width: 13px; height: 19px; border-radius: 90% 3% 90% 3%; background: linear-gradient(145deg, rgba(255, 226, 222, .88), rgba(174, 59, 82, .75)); box-shadow: 0 0 14px rgba(238, 166, 170, .2); opacity: 0; font: normal 14px 'Fraunces', serif; text-align: center; animation: finale-float var(--air-time) var(--air-delay) ease-in-out infinite; }
+.final-air i:nth-child(3n) { width: auto; height: auto; background: none; border-radius: 0; box-shadow: none; }
+.final-air i:nth-child(4n) { filter: blur(.4px); }
+@keyframes finale-float { 0% { transform: translate3d(0, 0, 0) rotate(-25deg) scale(.7); opacity: 0; } 14% { opacity: .72; } 65% { transform: translate3d(22px, -58vh, 0) rotate(150deg) scale(1); opacity: .62; } 100% { transform: translate3d(-16px, -105vh, 0) rotate(340deg) scale(.6); opacity: 0; } }
 @media (max-width: 700px) {
   .rose-topbar { top: max(17px, env(safe-area-inset-top)); left: 17px; right: 17px; }
   .rose-brand { gap: 7px; font-size: 14px; }
