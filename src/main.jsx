@@ -2,68 +2,99 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const seeds = [
-  { x: 17, y: 37 }, { x: 78, y: 29 }, { x: 31, y: 64 },
-  { x: 67, y: 59 }, { x: 87, y: 72 }, { x: 14, y: 72 }, { x: 52, y: 35 },
+const levels = [
+  { title: 'The rose path', count: 5, hint: 'Gather five rose lights along the garden path.', note: 'A rose is lovely on its own. A moment with you is lovelier.', action: 'Walk beneath the arch' },
+  { title: 'The moonlit arch', count: 7, hint: 'Find seven little lights beneath the rose-covered arch.', note: 'I hope today brings you even half the joy your smile gives me.', action: 'Find your secret garden' },
+  { title: 'The secret garden', count: 9, hint: 'Gather nine blooms for a garden of your own.', note: 'Even a thousand roses couldn’t say how much you mean to me, Nahlati.', action: 'Play the rose story again' },
 ];
+
+const positions = [
+  { x: 17, y: 32 }, { x: 77, y: 27 }, { x: 33, y: 51 }, { x: 67, y: 62 },
+  { x: 86, y: 70 }, { x: 14, y: 69 }, { x: 50, y: 35 }, { x: 42, y: 75 },
+  { x: 90, y: 46 },
+];
+
+function FloatingPetals() {
+  return <div className="rose-petals" aria-hidden="true">{Array.from({ length: 15 }, (_, i) => <i key={i} style={{ '--petal-x': `${(i * 37 + 8) % 100}%`, '--petal-delay': `${(i * -1.8) % 17}s`, '--petal-time': `${13 + (i * 3) % 10}s`, '--petal-drift': `${i % 2 ? 42 : -35}px` }} />)}</div>;
+}
 
 function App() {
   const [screen, setScreen] = useState('welcome');
+  const [levelIndex, setLevelIndex] = useState(0);
   const [collected, setCollected] = useState([]);
-  const complete = collected.length === seeds.length;
+  const level = levels[levelIndex];
 
   function collect(index) {
-    if (complete || collected.includes(index)) return;
-    setCollected((current) => [...current, index]);
+    if (collected.includes(index)) return;
+    const next = [...collected, index];
+    setCollected(next);
+    if (next.length === level.count) setScreen(levelIndex === levels.length - 1 ? 'final' : 'interlude');
   }
 
-  function playAgain() {
+  function beginStory() {
+    setLevelIndex(0);
     setCollected([]);
-    setScreen('game');
+    setScreen('playing');
   }
 
-  return <main className={`game game-${screen} ${complete ? 'game-complete' : ''}`}>
-    <div className="meadow-art" aria-hidden="true" />
-    <div className="sun-wash" aria-hidden="true" />
-    <div className="grain" aria-hidden="true" />
-    <header className="topbar">
-      <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); setScreen('welcome'); setCollected([]); }} aria-label="Nahla's Sun Garden home">
-        <span className="brand-icon" aria-hidden="true">✳</span><span>Nahla’s Sun Garden</span>
+  function continueStory() {
+    setLevelIndex((current) => Math.min(current + 1, levels.length - 1));
+    setCollected([]);
+    setScreen('playing');
+  }
+
+  const numberFound = collected.length;
+  const complete = screen === 'interlude' || screen === 'final';
+
+  return <main className={`rose-game rose-${screen}`}>
+    <div className="rose-meadow" aria-hidden="true" />
+    <div className="rose-shade" aria-hidden="true" />
+    <div className="rose-film" aria-hidden="true" />
+    <FloatingPetals />
+    <header className="rose-topbar">
+      <a className="rose-brand" href="#home" onClick={(event) => { event.preventDefault(); beginStory(); setScreen('welcome'); }} aria-label="Nahla's Rose Garden home">
+        <span className="rose-brand-mark" aria-hidden="true">❧</span><span>Nahla’s Rose Garden</span>
       </a>
-      <span className="edition">a little garden quest</span>
+      <span className="topbar-note">a story in three little chapters</span>
     </header>
 
-    {screen === 'welcome' ? <section className="welcome" id="home">
-      <div className="welcome-card">
-        <span className="eyebrow"><span /> A sunny little adventure</span>
-        <h1>Grow a little<br /><em>sunshine.</em></h1>
-        <p className="welcome-copy">Seven little sun sparks are hiding in the meadow. Find them all and grow something lovely.</p>
-        <button className="primary-button" onClick={() => setScreen('game')}>Start the garden <span aria-hidden="true">↗</span></button>
-        <p className="made-for">made especially for Nahla <span>✿</span></p>
+    {screen === 'welcome' ? <section className="rose-welcome" id="home">
+      <div className="welcome-rose-art" aria-hidden="true"><img src="/red-rose.png" alt="" /></div>
+      <div className="rose-welcome-card">
+        <span className="rose-eyebrow"><i /> a secret garden game</span>
+        <h1>For the girl<br />who makes the<br /><em>roses blush.</em></h1>
+        <p>Three little chapters. A handful of rose lights to find. And a few things I wanted you to know.</p>
+        <button className="rose-button" onClick={beginStory}>Step into the garden <span aria-hidden="true">↗</span></button>
+        <span className="welcome-dedication">made with all my heart, for Nahla</span>
       </div>
-      <div className="welcome-flower" aria-hidden="true"><img src="/sunflower.png" alt="" /></div>
-      <span className="field-note">HELIOPSIS · SUMMER DAY</span>
+      <span className="rose-caption">ROSA · A GARDEN AFTER RAIN</span>
     </section> : <>
-      <section className="game-area" aria-label="Sunflower garden game">
-        <div className="game-heading">
-          <div><span className="eyebrow"><span /> Sunshine quest</span><h1>Find the sun sparks</h1></div>
-          <div className="score"><span className="score-icon" aria-hidden="true">✦</span><strong>{collected.length}</strong><span>/ 7</span></div>
+      <section className="rose-level" aria-label={`Chapter ${levelIndex + 1}: ${level.title}`}>
+        <div className="level-heading">
+          <div><span className="rose-eyebrow"><i /> chapter {String(levelIndex + 1).padStart(2, '0')} <b>of 03</b></span><h1>{level.title}</h1></div>
+          <div className="rose-score"><span aria-hidden="true">✧</span><strong>{numberFound}</strong><i>/ {level.count}</i></div>
         </div>
-        <p className="game-hint">Tap each little glow hiding in the meadow.</p>
-        <div className="seed-layer" aria-label={`${collected.length} of 7 sun sparks found`}>
-          {seeds.map((seed, index) => collected.includes(index) ? <span key={index} className="seed-found" style={{ left: `${seed.x}%`, top: `${seed.y}%` }} aria-hidden="true">✦</span> : <button key={index} className="sun-spark" style={{ left: `${seed.x}%`, top: `${seed.y}%`, '--spark-delay': `${index * -.7}s` }} aria-label={`Find sun spark ${index + 1}`} onClick={() => collect(index)}><span>✦</span></button>)}
+        <p className="level-hint">{level.hint}</p>
+        <div className="rose-targets" aria-label={`${numberFound} of ${level.count} rose lights found`}>
+          {positions.slice(0, level.count).map((point, index) => collected.includes(index) ? <span key={index} className="rose-found" style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-hidden="true">✧</span> : <button key={index} className="rose-light" style={{ left: `${point.x}%`, top: `${point.y}%`, '--glow-delay': `${index * -.53}s` }} aria-label={`Find rose light ${index + 1}`} onClick={() => collect(index)}><span aria-hidden="true">✧</span></button>)}
         </div>
-        {complete && <div className="win-scene" role="status">
-          <div className="win-sunburst" aria-hidden="true" />
-          <img className="grown-sunflower" src="/sunflower.png" alt="A tall golden sunflower grown in Nahla's garden" />
-          <div className="win-note"><span className="eyebrow"><span /> You did it</span><h2>A little sunshine,<br /><em>just for you.</em></h2><p>Look what you helped grow, Nahla. Keep this little bit of sunshine close.</p><button className="replay-button" onClick={playAgain}>Play another round <span aria-hidden="true">↻</span></button></div>
-        </div>}
       </section>
-      <footer className="game-footer">
-        <div className="progress-label"><span>{complete ? 'Your garden is glowing' : 'Sun sparks collected'}</span><span>{collected.length} / 7</span></div>
-        <div className="progress-track" role="progressbar" aria-label="Sun sparks collected" aria-valuemin="0" aria-valuemax="7" aria-valuenow={collected.length}><span style={{ width: `${collected.length / 7 * 100}%` }} /></div>
-        <span className="footer-signoff">one tiny adventure for <b>Nahla</b></span>
+      <footer className={`rose-progress ${complete ? 'progress-hidden' : ''}`}>
+        <div><span>Rose lights found</span><b>{numberFound} / {level.count}</b></div>
+        <div className="rose-progress-track" role="progressbar" aria-label="Rose lights found" aria-valuemin="0" aria-valuemax={level.count} aria-valuenow={numberFound}><span style={{ width: `${numberFound / level.count * 100}%` }} /></div>
+        <div className="chapter-tabs" aria-label="Story chapters">{levels.map((entry, index) => <span className={index === levelIndex ? 'chapter-current' : index < levelIndex ? 'chapter-past' : ''} key={entry.title}>{index + 1}</span>)}</div>
       </footer>
+      {complete && <section className={`chapter-reveal ${screen === 'final' ? 'chapter-finale' : ''}`} role="status">
+        <div className="reveal-light" aria-hidden="true" />
+        <img src="/red-rose.png" alt="A red rose in Nahla’s garden" />
+        <div className="reveal-card">
+          <span className="rose-eyebrow"><i /> {screen === 'final' ? 'all for you, nahlati' : `chapter ${levelIndex + 1} complete`}</span>
+          <h2>{screen === 'final' ? <>A garden full<br />of <em>you.</em></> : <>One more little<br /><em>chapter.</em></>}</h2>
+          <p>{level.note}</p>
+          <button className="rose-button" onClick={screen === 'final' ? beginStory : continueStory}>{screen === 'final' ? level.action : level.action}<span aria-hidden="true">{screen === 'final' ? '↻' : '↗'}</span></button>
+          <span className="reveal-signoff">always cheering for you</span>
+        </div>
+      </section>}
     </>}
   </main>;
 }

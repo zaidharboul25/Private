@@ -1,6 +1,6 @@
 # Private
 
-A little sunflower garden game made especially for Nahla. Find seven sun sparks hiding in the meadow and grow a little sunshine.
+A romantic rose garden game made especially for Nahla. Explore three little chapters, find the rose lights, and discover a new note at every turn.
 
 ## Run locally
 
